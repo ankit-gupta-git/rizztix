@@ -57,7 +57,7 @@ export default function BookModal({ event, onClose, onConfirm, isSubmitting, err
               <span className="font-mono text-[11px] uppercase tracking-widest text-coral-400">
                 {event.eventCode} · Instant Digital Pass
               </span>
-              <h2 className="font-display text-2xl font-bold text-white leading-tight truncate">
+              <h2 className="font-display text-2xl font-bold text-white leading-snug pb-0.5 truncate">
                 {event.name}
               </h2>
             </div>

@@ -24,7 +24,7 @@ EventPulse is a full-stack **Event Ticket Booking System** built with the **MERN
   - Owner-only cancellation (`POST /api/bookings/:id/cancel`) permitted only before the event starts, atomically transitioning status to `cancelled`, preventing double cancellation, and returning tickets to `seatsAvailable`.
 
 ### Frontend SPA (React + Vite + Tailwind CSS + GSAP + Three.js + Lenis)
-- **Cinematic Dark Luxury Design System**: Obsidian surfaces, electric violet & warm coral accents, `Syne` display typography, `Plus Jakarta Sans`, `JetBrains Mono`, and selective glassmorphism.
+- **Cinematic Dark Luxury Design System**: Obsidian surfaces, electric violet & warm coral accents, `Plus Jakarta Sans` editorial typography, `JetBrains Mono`, and selective glassmorphism.
 - **3D & Motion Experience**: Lazy-loaded **Three.js / React Three Fiber** floating 3D digital pass centerpiece in the hero, **GSAP + ScrollTrigger** staggered reveals, **Lenis** smooth scrolling, and **Framer Motion** modals & toast notifications (with `prefers-reduced-motion` support).
 - **Authentication**: Split editorial Sign In & Registration views with demo credential quick-fill buttons (`Demo User` & `Demo Admin`).
 - **Upcoming Events Discovery & Editorial Details (`/`, `/events/:id`)**: Hero stats, category vibe filters, multi-criteria search & range filters (`name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`), featured spotlight, image-led event cards, and a dedicated Event Details page with a sticky booking panel.

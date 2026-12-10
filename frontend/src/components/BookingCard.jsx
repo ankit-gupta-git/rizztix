@@ -56,7 +56,7 @@ export default function BookingCard({ booking, onCancel, isCancelling }) {
               className="hidden sm:block h-20 w-24 rounded-2xl object-cover border border-white/10 shrink-0"
             />
             <div className="space-y-2 min-w-0">
-              <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-tight">
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-white leading-snug">
                 {event.name || 'Event Unavailable'}
               </h3>
 

@@ -158,7 +158,7 @@ export default function EventDetailsPage() {
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white max-w-4xl"
+            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-snug text-white max-w-4xl"
           >
             {event.name}
           </motion.h1>

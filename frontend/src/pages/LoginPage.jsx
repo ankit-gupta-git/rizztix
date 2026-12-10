@@ -61,7 +61,7 @@ export default function LoginPage() {
           </div>
 
           <div className="relative z-10 space-y-4">
-            <h2 className="font-display text-4xl font-bold leading-tight text-white">
+            <h2 className="font-display text-4xl font-bold leading-snug text-white">
               Unforgettable nights start with one pass.
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed max-w-md">

@@ -43,7 +43,7 @@ export default function Navbar() {
             <Ticket className="h-5 w-5" />
           </div>
           <div className="flex flex-col">
-            <span className="font-display text-lg font-bold tracking-tight text-white leading-none">
+            <span className="font-display text-lg font-bold tracking-tight text-white leading-tight">
               EventPulse
             </span>
             <span className="mt-1 text-[10px] font-mono uppercase tracking-[0.2em] text-indigo-300/80">
