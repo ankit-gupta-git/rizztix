@@ -3,7 +3,71 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: auto;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 font-sans;
+    @apply bg-[#07070b] text-[#f8f8fc] font-sans overflow-x-hidden;
+  }
+
+  /* Custom subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #07070b;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #232536;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #383b54;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    background: rgba(16, 17, 26, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-panel-hover {
+    transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+  }
+
+  .glass-panel-hover:hover {
+    border-color: rgba(139, 92, 246, 0.35);
+    background: rgba(20, 22, 34, 0.85);
+  }
+
+  .text-gradient-luxury {
+    background: linear-gradient(135deg, #ffffff 0%, #d8d4ff 52%, #ff9b82 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Ticket perforation notch styling */
+  .ticket-perforation {
+    background-image: radial-gradient(circle at 0 50%, #07070b 10px, transparent 10.5px),
+      radial-gradient(circle at 100% 50%, #07070b 10px, transparent 10.5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

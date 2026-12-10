@@ -6,8 +6,11 @@ export default function ProtectedRoute({ children, requireAdmin = false }) {
 
   if (loading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
+        <div className="h-10 w-10 animate-spin rounded-full border-2 border-violet-500 border-t-transparent" />
+        <span className="font-mono text-xs uppercase tracking-widest text-slate-400">
+          Loading EventPulse...
+        </span>
       </div>
     );
   }
