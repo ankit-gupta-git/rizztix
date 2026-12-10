@@ -23,12 +23,14 @@ EventPulse is a full-stack **Event Ticket Booking System** built with the **MERN
   - Historical `totalPrice` (`price * tickets` at booking time) is persisted immutably in the `Booking` record alongside `bookedAt` and `status` (`confirmed` / `cancelled`).
   - Owner-only cancellation (`POST /api/bookings/:id/cancel`) permitted only before the event starts, atomically transitioning status to `cancelled`, preventing double cancellation, and returning tickets to `seatsAvailable`.
 
-### Frontend SPA (React + Vite + Tailwind CSS)
-- **Authentication**: Clean Sign In & Registration forms with demo credential quick-fill buttons (`Demo User` & `Demo Admin`).
-- **Upcoming Events Dashboard**: Live stats header, multi-criteria Search & Range filter bar (`name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`), and responsive event cards.
-- **Smart Booking Modal**: Ticket counter with live total calculation; **Book** button automatically disables when an event is **Sold Out** or has **Already Started**.
-- **My Bookings Page**: Filterable (`All`, `Confirmed`, `Cancelled`) booking history with **Cancel Booking** action on eligible upcoming confirmed bookings.
-- **Admin Event Console**: Full inventory table to create events, edit details, add seats (`+Seats`), and delete events.
+### Frontend SPA (React + Vite + Tailwind CSS + GSAP + Three.js + Lenis)
+- **Cinematic Dark Luxury Design System**: Obsidian surfaces, electric violet & warm coral accents, `Syne` display typography, `Plus Jakarta Sans`, `JetBrains Mono`, and selective glassmorphism.
+- **3D & Motion Experience**: Lazy-loaded **Three.js / React Three Fiber** floating 3D digital pass centerpiece in the hero, **GSAP + ScrollTrigger** staggered reveals, **Lenis** smooth scrolling, and **Framer Motion** modals & toast notifications (with `prefers-reduced-motion` support).
+- **Authentication**: Split editorial Sign In & Registration views with demo credential quick-fill buttons (`Demo User` & `Demo Admin`).
+- **Upcoming Events Discovery & Editorial Details (`/`, `/events/:id`)**: Hero stats, category vibe filters, multi-criteria search & range filters (`name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice`), featured spotlight, image-led event cards, and a dedicated Event Details page with a sticky booking panel.
+- **Smart Booking Modal**: Ticket quantity stepper with itemized summary; **Book** button automatically disables when an event is **Sold Out** or has **Already Started**.
+- **Digital Pass Wallet (`My Bookings`)**: Filterable (`All`, `Confirmed`, `Cancelled`) digital ticket passes complete with deterministic QR entry pass stubs and **Cancel Booking** action on eligible upcoming confirmed bookings.
+- **Admin Event Console**: Executive KPI strip and dark-glass inventory table to create events, edit details, add seats (`+Seats`), and delete events.
 
 ---
 
@@ -160,13 +162,19 @@ See [TEST_REPORT.md](./TEST_REPORT.md) for the complete test execution breakdown
 ### Sign In (with Seeded Demo Quick-Fill)
 ![Login Page](./docs/screenshots/01-login.png)
 
-### Upcoming Events Dashboard & Filters
+### Upcoming Events Dashboard & 3D Hero
 ![Events Dashboard](./docs/screenshots/02-events-dashboard.png)
+
+### Discovery Lineup & Event Cards
+![Events Discovery Grid](./docs/screenshots/02b-events-discovery-grid.png)
+
+### Editorial Event Details & Sticky Booking Panel
+![Event Details](./docs/screenshots/06-event-details.png)
 
 ### Ticket Booking Modal
 ![Book Tickets Modal](./docs/screenshots/03-book-modal.png)
 
-### My Bookings & Cancellation
+### Digital Ticket Passes & Cancellation
 ![My Bookings](./docs/screenshots/04-my-bookings.png)
 
 ### Admin Event Console
