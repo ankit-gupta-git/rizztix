@@ -153,14 +153,14 @@ export default function LoginPage() {
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => fillDemo('user@eventpulse.com', 'UserPassword123!')}
+                  onClick={() => fillDemo('user@rizztix.com', 'UserPassword123!')}
                   className="rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-xs font-medium text-slate-200 hover:border-white/25 hover:bg-white/10 transition-all"
                 >
                   Fill Demo User
                 </button>
                 <button
                   type="button"
-                  onClick={() => fillDemo('admin@eventpulse.com', 'AdminPassword123!')}
+                  onClick={() => fillDemo('admin@rizztix.com', 'AdminPassword123!')}
                   className="rounded-xl border border-violet-500/30 bg-violet-500/15 px-3 py-2.5 text-xs font-medium text-violet-200 hover:bg-violet-500/25 transition-all"
                 >
                   Fill Demo Admin

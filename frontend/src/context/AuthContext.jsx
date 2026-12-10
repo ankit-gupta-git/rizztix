@@ -3,7 +3,7 @@ import api from '../api/client';
 
 const AuthContext = createContext(null);
 
-const TOKEN_KEY = 'eventpulse_token';
+const TOKEN_KEY = 'rizztix_token';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);

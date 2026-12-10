@@ -4,7 +4,7 @@ import { useMemo } from 'react';
  * Generates a deterministic crisp SVG QR-style pass code from the booking ID & event code
  * so digital tickets look authentic without requiring extra backend fields or libraries.
  */
-export default function TicketQRCode({ value = 'EVENTPULSE', size = 88 }) {
+export default function TicketQRCode({ value = 'RIZZTIX', size = 88 }) {
   const cells = useMemo(() => {
     const grid = 15;
     const matrix = Array.from({ length: grid }, () => Array(grid).fill(false));

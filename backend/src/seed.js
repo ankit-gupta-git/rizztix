@@ -12,15 +12,15 @@ function daysFromNow(days, hour = 19) {
 async function seedDatabase() {
   await connectDB(env.mongoUri);
 
-  console.log('Seeding EventPulse database...');
+  console.log('Seeding rizztix database...');
 
-  const adminEmail = 'admin@eventpulse.com';
-  const userEmail = 'user@eventpulse.com';
+  const adminEmail = 'admin@rizztix.com';
+  const userEmail = 'user@rizztix.com';
 
   let admin = await User.findOne({ email: adminEmail });
   if (!admin) {
     admin = await User.create({
-      name: 'EventPulse Admin',
+      name: 'rizztix Admin',
       email: adminEmail,
       password: 'AdminPassword123!',
       role: 'admin',

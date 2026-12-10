@@ -220,7 +220,7 @@ export default function EventDetailsPage() {
               <div className="pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
                 <div>
                   <span className="text-slate-500 block">Curator</span>
-                  <span className="text-white font-medium mt-0.5 block">EventPulse Live</span>
+                  <span className="text-white font-medium mt-0.5 block">rizztix Live</span>
                 </div>
                 <div>
                   <span className="text-slate-500 block">Entry Method</span>

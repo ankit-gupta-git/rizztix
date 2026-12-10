@@ -44,7 +44,7 @@ export default function Navbar() {
           </div>
           <div className="flex flex-col">
             <span className="font-display text-lg font-bold tracking-tight text-white leading-tight">
-              EventPulse
+              rizztix
             </span>
             <span className="mt-1 text-[10px] font-mono uppercase tracking-[0.2em] text-indigo-300/80">
               Live Curated

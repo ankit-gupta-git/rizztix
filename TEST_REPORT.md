@@ -1,4 +1,4 @@
-# Test Report — EventPulse (Event Ticket Booking System)
+# Test Report — rizztix (Event Ticket Booking System)
 
 ## 1. Summary
 

@@ -58,7 +58,7 @@ export default function RegisterPage() {
               Your passport to live culture, sound & sport.
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed max-w-md">
-              Create your free EventPulse profile to reserve seats in seconds, track bookings, and
+              Create your free rizztix profile to reserve seats in seconds, track bookings, and
               manage digital passes seamlessly.
             </p>
           </div>
@@ -78,7 +78,7 @@ export default function RegisterPage() {
               Create your account
             </h1>
             <p className="mt-2 text-sm text-slate-400">
-              Join EventPulse to book concerts, conferences, sports, and theatre shows.
+              Join rizztix to book concerts, conferences, sports, and theatre shows.
             </p>
           </div>
 

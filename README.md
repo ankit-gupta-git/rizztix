@@ -1,6 +1,6 @@
-# EventPulse — Event Ticket Booking System (MERN TDD Kata)
+# rizztix — Event Ticket Booking System (MERN TDD Kata)
 
-EventPulse is a full-stack **Event Ticket Booking System** built with the **MERN stack** (**MongoDB**, **Express.js**, **React**, **Node.js**) and **Tailwind CSS**, following strict **Test-Driven Development (TDD)** with a clear **Red-Green-Refactor** Git history and **SOLID** architecture.
+rizztix is a full-stack **Event Ticket Booking System** built with the **MERN stack** (**MongoDB**, **Express.js**, **React**, **Node.js**) and **Tailwind CSS**, following strict **Test-Driven Development (TDD)** with a clear **Red-Green-Refactor** Git history and **SOLID** architecture.
 
 ---
 
@@ -117,8 +117,8 @@ npm run seed
 ```
 
 **Seeded Demo Credentials:**
-- **Demo User:** `user@eventpulse.com` / `UserPassword123!`
-- **Demo Admin:** `admin@eventpulse.com` / `AdminPassword123!`
+- **Demo User:** `user@rizztix.com` / `UserPassword123!`
+- **Demo Admin:** `admin@rizztix.com` / `AdminPassword123!`
 
 Start the backend server:
 

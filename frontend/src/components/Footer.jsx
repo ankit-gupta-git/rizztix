@@ -14,7 +14,7 @@ export default function Footer() {
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-600 to-coral-500 text-white">
                 <Ticket className="h-4 w-4" />
               </div>
-              <span className="font-display text-lg font-bold text-white">EventPulse</span>
+              <span className="font-display text-lg font-bold text-white">rizztix</span>
             </div>
             <p className="text-sm text-slate-400 max-w-sm leading-relaxed">
               Curated concerts, summits, arena finals, and live theatre experiences with instant
@@ -92,7 +92,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <span>© {new Date().getFullYear()} EventPulse Live Entertainment Marketplace.</span>
+          <span>© {new Date().getFullYear()} rizztix Live Entertainment Marketplace.</span>
           <span className="font-mono">Atomic Seat Integrity · Instant Digital Passes</span>
         </div>
       </div>
