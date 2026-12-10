@@ -1,17 +1,14 @@
 const Event = require('../models/Event');
 const AppError = require('../utils/AppError');
+const {
+  assertValidObjectId,
+  escapeRegex,
+  parseOptionalNonNegativeNumber,
+  parseOptionalDate,
+} = require('../utils/validators');
 
 /**
- * Escapes special RegExp characters to safely build case-insensitive partial filters.
- * @param {string} value
- * @returns {string}
- */
-function escapeRegex(value) {
-  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/**
- * Validates and normalizes numeric fields for event creation/update.
+ * Validates numeric event attributes (price and seatsAvailable).
  */
 function validateEventNumerics({ price, seatsAvailable }) {
   if (price !== undefined) {
@@ -27,12 +24,34 @@ function validateEventNumerics({ price, seatsAvailable }) {
 }
 
 /**
+ * Ensures no other event uses the same eventCode.
+ */
+async function ensureUniqueEventCode(normalizedCode, excludeEventId = null) {
+  const query = { eventCode: normalizedCode };
+  if (excludeEventId) {
+    query._id = { $ne: excludeEventId };
+  }
+  const existing = await Event.findOne(query);
+  if (existing) {
+    throw new AppError(`An event with event code "${normalizedCode}" already exists`, 409);
+  }
+}
+
+/**
  * Creates a new event while enforcing unique eventCode.
  */
 async function createEvent(payload) {
   const { eventCode, name, venue, category, date, price, seatsAvailable, description } = payload;
 
-  if (!eventCode || !name || !venue || !category || !date || price === undefined || seatsAvailable === undefined) {
+  if (
+    !eventCode ||
+    !name ||
+    !venue ||
+    !category ||
+    !date ||
+    price === undefined ||
+    seatsAvailable === undefined
+  ) {
     throw new AppError(
       'eventCode, name, venue, category, date, price, and seatsAvailable are required',
       400
@@ -41,18 +60,11 @@ async function createEvent(payload) {
 
   validateEventNumerics({ price: Number(price), seatsAvailable: Number(seatsAvailable) });
 
-  const parsedDate = new Date(date);
-  if (Number.isNaN(parsedDate.getTime())) {
-    throw new AppError('Invalid event date format', 400);
-  }
-
+  const parsedDate = parseOptionalDate(date, 'event date');
   const normalizedCode = String(eventCode).trim().toUpperCase();
-  const existing = await Event.findOne({ eventCode: normalizedCode });
-  if (existing) {
-    throw new AppError(`An event with event code "${normalizedCode}" already exists`, 409);
-  }
+  await ensureUniqueEventCode(normalizedCode);
 
-  const event = await Event.create({
+  return Event.create({
     eventCode: normalizedCode,
     name: String(name).trim(),
     venue: String(venue).trim(),
@@ -62,8 +74,6 @@ async function createEvent(payload) {
     seatsAvailable: Number(seatsAvailable),
     description: description ? String(description).trim() : '',
   });
-
-  return event;
 }
 
 /**
@@ -75,21 +85,10 @@ async function listEvents({ includePast = false } = {}) {
 }
 
 /**
- * Searches events by name, venue, category, general keyword, date range, and price range.
+ * Searches events by name, venue, category, keyword, date range, and price range.
  */
 async function searchEvents(query = {}) {
-  const {
-    name,
-    venue,
-    category,
-    q,
-    startDate,
-    endDate,
-    minPrice,
-    maxPrice,
-    includePast,
-  } = query;
-
+  const { name, venue, category, q, startDate, endDate, minPrice, maxPrice, includePast } = query;
   const filter = {};
 
   if (includePast !== 'true') {
@@ -113,40 +112,26 @@ async function searchEvents(query = {}) {
     filter.$or = [{ name: regex }, { venue: regex }, { eventCode: regex }, { category: regex }];
   }
 
-  if (startDate || endDate) {
+  const parsedStart = parseOptionalDate(startDate, 'startDate');
+  const parsedEnd = parseOptionalDate(endDate, 'endDate');
+  if (parsedStart || parsedEnd) {
     filter.date = filter.date || {};
-    if (startDate) {
-      const start = new Date(startDate);
-      if (Number.isNaN(start.getTime())) {
-        throw new AppError('Invalid startDate parameter', 400);
-      }
-      // Keep upcoming constraint if applicable
-      filter.date.$gte = filter.date.$gt && start < filter.date.$gt ? filter.date.$gt : start;
+    if (parsedStart) {
+      filter.date.$gte = filter.date.$gt && parsedStart < filter.date.$gt ? filter.date.$gt : parsedStart;
       delete filter.date.$gt;
     }
-    if (endDate) {
-      const end = new Date(endDate);
-      if (Number.isNaN(end.getTime())) {
-        throw new AppError('Invalid endDate parameter', 400);
-      }
-      filter.date.$lte = end;
+    if (parsedEnd) {
+      filter.date.$lte = parsedEnd;
     }
   }
 
-  if (minPrice !== undefined && minPrice !== '') {
-    const min = Number(minPrice);
-    if (Number.isNaN(min) || min < 0) {
-      throw new AppError('Invalid minPrice parameter', 400);
-    }
-    filter.price = { ...filter.price, $gte: min };
+  const parsedMin = parseOptionalNonNegativeNumber(minPrice, 'minPrice');
+  const parsedMax = parseOptionalNonNegativeNumber(maxPrice, 'maxPrice');
+  if (parsedMin !== undefined) {
+    filter.price = { ...filter.price, $gte: parsedMin };
   }
-
-  if (maxPrice !== undefined && maxPrice !== '') {
-    const max = Number(maxPrice);
-    if (Number.isNaN(max) || max < 0) {
-      throw new AppError('Invalid maxPrice parameter', 400);
-    }
-    filter.price = { ...filter.price, $lte: max };
+  if (parsedMax !== undefined) {
+    filter.price = { ...filter.price, $lte: parsedMax };
   }
 
   return Event.find(filter).sort({ date: 1 });
@@ -156,6 +141,8 @@ async function searchEvents(query = {}) {
  * Updates an event by ID while ensuring eventCode remains unique across other events.
  */
 async function updateEvent(eventId, updates) {
+  assertValidObjectId(eventId, 'event ID');
+
   const event = await Event.findById(eventId);
   if (!event) {
     throw new AppError('Event not found', 404);
@@ -174,13 +161,7 @@ async function updateEvent(eventId, updates) {
     if (!normalizedCode) {
       throw new AppError('Event code cannot be empty', 400);
     }
-    const conflict = await Event.findOne({
-      eventCode: normalizedCode,
-      _id: { $ne: eventId },
-    });
-    if (conflict) {
-      throw new AppError(`An event with event code "${normalizedCode}" already exists`, 409);
-    }
+    await ensureUniqueEventCode(normalizedCode, eventId);
     event.eventCode = normalizedCode;
   }
 
@@ -191,11 +172,7 @@ async function updateEvent(eventId, updates) {
   if (updates.price !== undefined) event.price = Number(updates.price);
   if (updates.seatsAvailable !== undefined) event.seatsAvailable = Number(updates.seatsAvailable);
   if (updates.date !== undefined) {
-    const parsedDate = new Date(updates.date);
-    if (Number.isNaN(parsedDate.getTime())) {
-      throw new AppError('Invalid event date format', 400);
-    }
-    event.date = parsedDate;
+    event.date = parseOptionalDate(updates.date, 'event date');
   }
 
   await event.save();
@@ -206,6 +183,8 @@ async function updateEvent(eventId, updates) {
  * Deletes an event by ID.
  */
 async function deleteEvent(eventId) {
+  assertValidObjectId(eventId, 'event ID');
+
   const deleted = await Event.findByIdAndDelete(eventId);
   if (!deleted) {
     throw new AppError('Event not found', 404);

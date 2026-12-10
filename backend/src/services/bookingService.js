@@ -1,22 +1,13 @@
 const Booking = require('../models/Booking');
 const Event = require('../models/Event');
 const AppError = require('../utils/AppError');
-
-/**
- * Validates that a count (tickets or seats) is a positive whole number.
- * @param {unknown} value
- * @param {string} fieldName
- */
-function assertPositiveWholeNumber(value, fieldName) {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
-    throw new AppError(`${fieldName} must be a whole number of at least 1`, 400);
-  }
-}
+const { assertValidObjectId, assertPositiveWholeNumber } = require('../utils/validators');
 
 /**
  * Books tickets for an upcoming event atomically so seatsAvailable never goes negative.
  */
 async function bookTickets(userId, eventId, tickets) {
+  assertValidObjectId(eventId, 'event ID');
   assertPositiveWholeNumber(tickets, 'tickets');
 
   const existingEvent = await Event.findById(eventId);
@@ -61,7 +52,6 @@ async function bookTickets(userId, eventId, tickets) {
     await booking.populate('event');
     return { booking, event: updatedEvent };
   } catch (error) {
-    // Roll back seat decrement if booking creation fails
     await Event.findByIdAndUpdate(eventId, { $inc: { seatsAvailable: tickets } });
     throw error;
   }
@@ -71,6 +61,7 @@ async function bookTickets(userId, eventId, tickets) {
  * Adds seats to an existing event (Admin only).
  */
 async function addSeatsToEvent(eventId, seats) {
+  assertValidObjectId(eventId, 'event ID');
   assertPositiveWholeNumber(seats, 'seats');
 
   const updatedEvent = await Event.findByIdAndUpdate(
@@ -97,6 +88,8 @@ async function getUserBookings(userId) {
  * Cancels a booking owned by userId before the event starts and refunds seats.
  */
 async function cancelBooking(userId, bookingId) {
+  assertValidObjectId(bookingId, 'booking ID');
+
   const existingBooking = await Booking.findById(bookingId);
   if (!existingBooking) {
     throw new AppError('Booking not found', 404);
@@ -119,7 +112,6 @@ async function cancelBooking(userId, bookingId) {
     throw new AppError('Cannot cancel a booking after the event has started', 400);
   }
 
-  // Atomic status transition prevents double-cancellation race conditions
   const cancelledBooking = await Booking.findOneAndUpdate(
     {
       _id: bookingId,
