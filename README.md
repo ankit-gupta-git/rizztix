@@ -4,6 +4,18 @@ rizztix is a full-stack **Event Ticket Booking System** built with the **MERN st
 
 ---
 
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend API** | Node.js, Express.js, Mongoose, JWT (`jsonwebtoken`), `bcryptjs`, Helmet, CORS |
+| **Database** | MongoDB (separate development `event_booking_db` & test `event_booking_test` databases) |
+| **Frontend SPA** | React 18, Vite, Tailwind CSS, React Router, Axios, Lucide React |
+| **Motion & 3D** | GSAP + ScrollTrigger, Lenis Smooth Scroll, Three.js / React Three Fiber, Framer Motion |
+| **Testing** | Jest + Supertest (Backend API, Unit & Concurrency), Vitest + React Testing Library (Frontend) |
+
+---
+
 ## Key Features
 
 ### Backend REST API (Express + MongoDB + Mongoose)
@@ -60,6 +72,7 @@ rizztix is a full-stack **Event Ticket Booking System** built with the **MERN st
 │       ├── tests/           # Vitest + React Testing Library component & workflow tests
 │       └── utils/           # Category metadata & deterministic visual helpers
 ├── prompts/                 # Raw AI chat transcript
+├── screenshots/             # Application screenshots
 ├── TEST_REPORT.md           # Full test & coverage summary
 └── README.md
 ```
@@ -107,7 +120,7 @@ MONGODB_URI=mongodb://127.0.0.1:27017/event_booking_db
 MONGODB_URI_TEST=mongodb://127.0.0.1:27017/event_booking_test
 JWT_SECRET=your_strong_jwt_secret
 JWT_EXPIRES_IN=7d
-ADMIN_REGISTRATION_SECRET=INCUBYTE_ADMIN_2026
+ADMIN_REGISTRATION_SECRET=your_admin_invite_secret
 CORS_ORIGIN=http://localhost:5173
 ```
 
@@ -155,6 +168,31 @@ npm test
 ```
 
 See [TEST_REPORT.md](./TEST_REPORT.md) for the complete test execution breakdown and coverage metrics (**89/89 tests passing** across backend & frontend, **97.61% backend line coverage**).
+
+---
+
+## Screenshots
+
+### Sign In (Editorial Layout & Seeded Demo Quick-Fill)
+![Login Page](./screenshots/01-login.png)
+
+### Hero Spotlight, Search & Category Discovery
+![Events Dashboard](./screenshots/02-events-dashboard.png)
+
+### Upcoming Lineup & Event Cards
+![Events Discovery Grid](./screenshots/02b-events-discovery-grid.png)
+
+### Editorial Event Details & Sticky Booking Panel
+![Event Details](./screenshots/06-event-details.png)
+
+### Ticket Booking Modal
+![Book Tickets Modal](./screenshots/03-book-modal.png)
+
+### Digital Ticket Passes & Cancellation
+![My Bookings](./screenshots/04-my-bookings.png)
+
+### Admin Event Console
+![Admin Console](./screenshots/05-admin-console.png)
 
 ---
 
