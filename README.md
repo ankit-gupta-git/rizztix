@@ -57,7 +57,6 @@ rizztix is a full-stack **Event Ticket Booking System** built with the **MERN st
 │       ├── context/         # AuthContext (token persistence & session hydration)
 │       ├── pages/           # Login, Register, EventsDashboard, MyBookings, AdminDashboard
 │       └── tests/           # Vitest + React Testing Library component tests
-├── docs/screenshots/        # Application screenshots
 ├── prompts/                 # Raw AI chat transcript
 ├── TEST_REPORT.md           # Full test & coverage summary
 └── README.md
@@ -98,7 +97,7 @@ cd backend
 npm install
 ```
 
-Create `backend/.env` from `backend/.env.example`:
+Create a `backend/.env` file:
 
 ```env
 PORT=5000
@@ -154,31 +153,6 @@ npm test
 ```
 
 See [TEST_REPORT.md](./TEST_REPORT.md) for the complete test execution breakdown and coverage metrics (53/53 tests passing, 92.47% backend line coverage).
-
----
-
-## Screenshots
-
-### Sign In (with Seeded Demo Quick-Fill)
-![Login Page](./docs/screenshots/01-login.png)
-
-### Upcoming Events Dashboard & 3D Hero
-![Events Dashboard](./docs/screenshots/02-events-dashboard.png)
-
-### Discovery Lineup & Event Cards
-![Events Discovery Grid](./docs/screenshots/02b-events-discovery-grid.png)
-
-### Editorial Event Details & Sticky Booking Panel
-![Event Details](./docs/screenshots/06-event-details.png)
-
-### Ticket Booking Modal
-![Book Tickets Modal](./docs/screenshots/03-book-modal.png)
-
-### Digital Ticket Passes & Cancellation
-![My Bookings](./docs/screenshots/04-my-bookings.png)
-
-### Admin Event Console
-![Admin Console](./docs/screenshots/05-admin-console.png)
 
 ---
 
