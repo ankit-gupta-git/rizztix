@@ -4,6 +4,7 @@ const { connectDB } = require('./config/db');
 
 async function startServer() {
   try {
+    env.assertSecureProductionConfig();
     await connectDB(env.mongoUri);
     console.log('Connected to MongoDB successfully');
     app.listen(env.port, () => {

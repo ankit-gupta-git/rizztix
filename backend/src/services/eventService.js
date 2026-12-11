@@ -114,6 +114,9 @@ async function searchEvents(query = {}) {
 
   const parsedStart = parseOptionalDate(startDate, 'startDate');
   const parsedEnd = parseOptionalDate(endDate, 'endDate');
+  if (parsedStart && parsedEnd && parsedStart > parsedEnd) {
+    throw new AppError('startDate cannot be after endDate', 400);
+  }
   if (parsedStart || parsedEnd) {
     filter.date = filter.date || {};
     if (parsedStart) {
@@ -127,6 +130,9 @@ async function searchEvents(query = {}) {
 
   const parsedMin = parseOptionalNonNegativeNumber(minPrice, 'minPrice');
   const parsedMax = parseOptionalNonNegativeNumber(maxPrice, 'maxPrice');
+  if (parsedMin !== undefined && parsedMax !== undefined && parsedMin > parsedMax) {
+    throw new AppError('minPrice cannot exceed maxPrice', 400);
+  }
   if (parsedMin !== undefined) {
     filter.price = { ...filter.price, $gte: parsedMin };
   }
