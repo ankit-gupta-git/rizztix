@@ -105,4 +105,114 @@ describe('Edge Cases, Concurrency & Health Checks', () => {
     const dbEvent = await Event.findById(eventId);
     expect(dbEvent.seatsAvailable).toBe(4);
   });
+
+  it('should support general keyword q search and reject inverted price/date ranges with 400', async () => {
+    const adminRes = await request(app).post('/api/auth/register').send({
+      name: 'Range Admin',
+      email: 'rangeadmin@edge.com',
+      password: 'Password123!',
+      role: 'admin',
+      adminSecret: process.env.ADMIN_REGISTRATION_SECRET,
+    });
+
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminRes.body.token}`)
+      .send({
+        eventCode: 'KW-2027',
+        name: 'Quantum Systems Summit',
+        venue: 'Hyderabad Convention Center',
+        category: 'conference',
+        date: futureDate(10),
+        price: 100,
+        seatsAvailable: 50,
+      });
+
+    const keywordRes = await request(app)
+      .get('/api/events/search?q=Quantum')
+      .set('Authorization', `Bearer ${adminRes.body.token}`);
+    expect(keywordRes.statusCode).toBe(200);
+    expect(keywordRes.body.events).toHaveLength(1);
+
+    const invertedPrice = await request(app)
+      .get('/api/events/search?minPrice=200&maxPrice=50')
+      .set('Authorization', `Bearer ${adminRes.body.token}`);
+    expect(invertedPrice.statusCode).toBe(400);
+    expect(invertedPrice.body.message).toMatch(/minPrice/i);
+
+    const invertedDates = await request(app)
+      .get(
+        `/api/events/search?startDate=${encodeURIComponent(futureDate(20))}&endDate=${encodeURIComponent(futureDate(5))}`
+      )
+      .set('Authorization', `Bearer ${adminRes.body.token}`);
+    expect(invertedDates.statusCode).toBe(400);
+    expect(invertedDates.body.message).toMatch(/startDate/i);
+  });
+
+  it('should allow admin to list past events via includePast=true while hiding past events from regular users', async () => {
+    const adminRes = await request(app).post('/api/auth/register').send({
+      name: 'Past Admin',
+      email: 'pastadmin@edge.com',
+      password: 'Password123!',
+      role: 'admin',
+      adminSecret: process.env.ADMIN_REGISTRATION_SECRET,
+    });
+    const userRes = await request(app).post('/api/auth/register').send({
+      name: 'Regular Viewer',
+      email: 'viewer@edge.com',
+      password: 'Password123!',
+    });
+
+    await Event.create({
+      eventCode: 'OLD-01',
+      name: 'Past Gala',
+      venue: 'Old Hall',
+      category: 'theatre',
+      date: new Date(Date.now() - 86400000),
+      price: 25,
+      seatsAvailable: 10,
+    });
+
+    const adminView = await request(app)
+      .get('/api/events?includePast=true')
+      .set('Authorization', `Bearer ${adminRes.body.token}`);
+    expect(adminView.statusCode).toBe(200);
+    expect(adminView.body.events).toHaveLength(1);
+
+    const userView = await request(app)
+      .get('/api/events?includePast=true')
+      .set('Authorization', `Bearer ${userRes.body.token}`);
+    expect(userView.statusCode).toBe(200);
+    expect(userView.body.events).toHaveLength(0);
+  });
+
+  it('should reject empty eventCode on PUT /api/events/:id with 400', async () => {
+    const adminRes = await request(app).post('/api/auth/register').send({
+      name: 'Update Admin',
+      email: 'updadmin@edge.com',
+      password: 'Password123!',
+      role: 'admin',
+      adminSecret: process.env.ADMIN_REGISTRATION_SECRET,
+    });
+
+    const evRes = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminRes.body.token}`)
+      .send({
+        eventCode: 'EMPTY-01',
+        name: 'Update Test',
+        venue: 'Hall',
+        category: 'concert',
+        date: futureDate(5),
+        price: 30,
+        seatsAvailable: 10,
+      });
+
+    const badPut = await request(app)
+      .put(`/api/events/${evRes.body.event.id}`)
+      .set('Authorization', `Bearer ${adminRes.body.token}`)
+      .send({ eventCode: '   ' });
+
+    expect(badPut.statusCode).toBe(400);
+  });
 });
