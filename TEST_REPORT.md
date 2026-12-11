@@ -4,9 +4,9 @@
 
 | Suite | Runner | Database / Environment | Suites | Tests Passed | Status |
 | :--- | :--- | :--- | :---: | :---: | :---: |
-| **Backend API & Integration** | Jest + Supertest | Real MongoDB (`event_booking_test`) | 4 | 46 / 46 | **PASS** |
-| **Frontend Component Tests** | Vitest + React Testing Library | `jsdom` | 3 | 7 / 7 | **PASS** |
-| **Total** | — | — | **7** | **53 / 53** | **ALL PASS** |
+| **Backend API, Service & Unit** | Jest + Supertest | Real MongoDB (`event_booking_test`) | 9 | 74 / 74 | **PASS** |
+| **Frontend Component & Workflow** | Vitest + React Testing Library | `jsdom` | 6 | 15 / 15 | **PASS** |
+| **Total** | — | — | **15** | **89 / 89** | **ALL PASS** |
 
 ---
 
@@ -14,53 +14,27 @@
 
 Executed with `jest --runInBand --coverage --verbose` connected to local MongoDB (`mongodb://127.0.0.1:27017/event_booking_test`).
 
-### Test Suites Breakdown
+### Integration & Concurrency Suites (46 tests)
+1. **`tests/auth.test.js` (12 passed)** — Registration, duplicate email `409`, validation `400`, privilege-escalation prevention, admin registration with `ADMIN_REGISTRATION_SECRET`, login `200`/`401`/`400`, Bearer JWT `GET /api/auth/me`.
+2. **`tests/events.test.js` (14 passed)** — JWT protection, admin-only RBAC (`403`), unique case-insensitive `eventCode` (`409`), upcoming sorting, multi-criteria search (`name`, `venue`, `category`, `minPrice`/`maxPrice`, `startDate`/`endDate`), update & delete (`404`).
+3. **`tests/bookings.test.js` (15 passed)** — Atomic seat deduction, historical `totalPrice` snapshot, ticket count validation (`0`, negative, float, string, over-capacity), past-event rejection, admin `add-seats`, user bookings listing, owner-only cancellation (`403`), seat refund, double-cancel & post-start cancellation blocks.
+4. **`tests/edgeCases.test.js` (8 passed)** — Health check, unknown routes (`404`), malformed ObjectId (`400`), invalid/inverted search ranges (`minPrice > maxPrice`, `startDate > endDate`), keyword `q` search, admin `includePast=true`, empty `eventCode` update (`400`), and concurrent booking race-condition safety (`Promise.all`).
 
-1. **`tests/auth.test.js` (12 passed)**
-   - Registers standard user with JWT token and omits password field (`201`).
-   - Rejects duplicate email registration case-insensitively (`409`).
-   - Rejects missing or invalid registration fields (`400`).
-   - Prevents unverified `role: "admin"` privilege escalation (`201`, assigned `'user'`).
-   - Allows admin creation when valid `ADMIN_REGISTRATION_SECRET` is provided (`201`).
-   - Logs in with valid credentials and returns JWT (`200`).
-   - Rejects wrong password (`401`), unknown email (`401`), and missing credentials (`400`).
-   - Rejects missing or invalid Bearer tokens on `GET /api/auth/me` (`401`) and returns user profile for valid tokens (`200`).
-
-2. **`tests/events.test.js` (14 passed)**
-   - Enforces JWT protection on `GET /api/events` and `GET /api/events/search` (`401`).
-   - Enforces admin-only RBAC on `POST`, `PUT`, and `DELETE /api/events` (`403` for non-admin).
-   - Creates events and enforces case-insensitive unique `eventCode` (`409`).
-   - Rejects invalid negative price or decimal seat counts (`400`).
-   - Returns only upcoming events sorted chronologically on `GET /api/events`.
-   - Filters events via `GET /api/events/search` by `name`, `venue`, `category`, `minPrice`/`maxPrice`, and `startDate`/`endDate`.
-   - Updates event details while preserving own `eventCode` and rejecting colliding `eventCode` (`409`).
-   - Deletes events and returns `404` for non-existent IDs.
-
-3. **`tests/bookings.test.js` (15 passed)**
-   - Enforces JWT protection on `POST /api/events/:id/book` (`401`).
-   - Atomically decrements `seatsAvailable`, creates confirmed booking record with `totalPrice` and `bookedAt` (`201`).
-   - Preserves historical `totalPrice` at booking time even if admin later updates event price.
-   - Rejects invalid ticket counts (`0`, negative, decimal, string, missing) without changing `seatsAvailable` (`400`).
-   - Rejects over-capacity bookings without changing `seatsAvailable` (`400`).
-   - Rejects booking for past events (`400`) and non-existent events (`404`).
-   - Enforces admin-only `POST /api/events/:id/add-seats` and validates seat count (`403` / `400` / `200`).
-   - Lists only the logged-in user's bookings populated with event metadata (`GET /api/bookings/me`).
-   - Enforces owner-only cancellation (`403` for other users including admins).
-   - Cancels confirmed future bookings and refunds `tickets` to `seatsAvailable` (`200`).
-   - Prevents double-cancellation (`400`) and post-event cancellation (`400`).
-
-4. **`tests/edgeCases.test.js` (5 passed)**
-   - Verifies `GET /api/health` returns `200 ok`.
-   - Verifies unknown routes return `404`.
-   - Verifies invalid MongoDB ObjectIds return `400`.
-   - Verifies invalid search query params (`minPrice=-10`, `startDate=not-a-date`) return `400`.
-   - Verifies atomic concurrency safety when two users concurrently book 6 seats each on a 10-seat event (one succeeds `201`, one fails `400`, remaining seats = `4`).
+### Unit Suites (25 tests)
+5. **`tests/unit/validators.test.js` (11 passed)** — `assertValidObjectId`, `assertPositiveWholeNumber`, `escapeRegex`, `parseOptionalNonNegativeNumber`, `parseOptionalDate`.
+6. **`tests/unit/errorMiddleware.test.js` (6 passed)** — `notFoundHandler`, Mongoose `ValidationError` (`400`), `CastError` (`400`), Mongo `11000` (`409`), `500` fallback, and dev-only stack trace exposure.
+7. **`tests/unit/authMiddleware.test.js` (4 passed)** — Empty Bearer token, deleted user with valid JWT (`401`), missing `req.user` (`401`), allowed role pass-through.
+8. **`tests/unit/bookingService.test.js` (2 passed)** — Compensating seat rollback on `Booking.create` failure, `404` when cancelling after associated event deletion.
+9. **`tests/unit/envConfig.test.js` (2 passed)** — Production `JWT_SECRET` guard (`assertSecureProductionConfig`).
 
 ### Backend Code Coverage Summary
 
 ```text
-All files              |   91.09% Stmts |   74.22% Branch |   97.87% Funcs |   92.47% Lines
+All files              |   96.39% Stmts |   82.23% Branch |   100% Funcs |   97.61% Lines
 ```
+- `controllers/`: **100%** statements, branches, functions, lines
+- `middleware/`: **100%** statements, functions, lines
+- `routes/`: **100%** statements, branches, functions, lines
 
 ---
 
@@ -68,6 +42,9 @@ All files              |   91.09% Stmts |   74.22% Branch |   97.87% Funcs |   9
 
 Executed with `vitest run`:
 
-1. **`src/tests/EventCard.test.jsx` (3 passed)** — Verifies "Book Tickets" enabled for available upcoming events, disabled ("Sold Out") when `seatsAvailable === 0`, and disabled ("Event Started") when event date is in the past.
-2. **`src/tests/BookingCard.test.jsx` (3 passed)** — Verifies "Cancel Booking" visible/enabled for confirmed upcoming bookings, and hidden for cancelled or already-started bookings.
-3. **`src/tests/SearchFilters.test.jsx` (1 passed)** — Verifies filter state updates and search form submission callbacks.
+1. **`src/tests/EventCard.test.jsx` (3 passed)** — Book button enabled for upcoming open events, disabled (`Sold Out`) at `0` seats, disabled (`Event Started`) for past dates.
+2. **`src/tests/BookingCard.test.jsx` (3 passed)** — `Cancel Booking` visible for confirmed upcoming bookings and hidden when cancelled or started.
+3. **`src/tests/SearchFilters.test.jsx` (1 passed)** — Search input state and form submission callbacks.
+4. **`src/tests/BookModal.test.jsx` (2 passed)** — Ticket stepper bounds, live total math, submit payload, and error message display.
+5. **`src/tests/ProtectedRoute.test.jsx` (4 passed)** — Loading state, unauthenticated redirect to `/login`, non-admin redirect from admin routes, authorized render.
+6. **`src/tests/LoginPage.test.jsx` (2 passed)** — Demo quick-fill login flow and invalid-credentials error banner.

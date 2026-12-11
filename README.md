@@ -39,24 +39,26 @@ rizztix is a full-stack **Event Ticket Booking System** built with the **MERN st
 ```text
 ├── backend/
 │   ├── src/
-│   │   ├── config/          # Environment loader & Mongoose connection
-│   │   ├── controllers/     # Thin HTTP request/response handlers
+│   │   ├── config/          # Environment loader, security guard & Mongoose connection
+│   │   ├── controllers/     # Thin HTTP handlers wrapped with asyncHandler
 │   │   ├── middleware/      # JWT auth, role authorization, centralized error handler
 │   │   ├── models/          # Mongoose schemas (User, Event, Booking)
 │   │   ├── routes/          # Express route definitions
 │   │   ├── services/        # Business logic & atomic MongoDB operations
-│   │   ├── utils/           # AppError & shared validation helpers
+│   │   ├── utils/           # AppError, asyncHandler & shared validators
 │   │   ├── app.js           # Express application setup
 │   │   ├── server.js        # HTTP server entry point
 │   │   └── seed.js          # Idempotent sample users & events seeder
-│   └── tests/               # Jest + Supertest integration & concurrency tests
+│   └── tests/               # Jest + Supertest integration, concurrency & unit tests
 ├── frontend/
 │   └── src/
 │       ├── api/             # Axios client with JWT interceptor
-│       ├── components/      # Reusable UI cards, filters, modals, Navbar
-│       ├── context/         # AuthContext (token persistence & session hydration)
-│       ├── pages/           # Login, Register, EventsDashboard, MyBookings, AdminDashboard
-│       └── tests/           # Vitest + React Testing Library component tests
+│       ├── components/      # Reusable UI cards, filters, modals, QR pass, 3D hero
+│       ├── context/         # AuthContext & ToastContext
+│       ├── hooks/           # Lenis + GSAP ScrollTrigger smooth scroll hook
+│       ├── pages/           # Login, Register, EventsDashboard, EventDetails, MyBookings, Admin
+│       ├── tests/           # Vitest + React Testing Library component & workflow tests
+│       └── utils/           # Category metadata & deterministic visual helpers
 ├── prompts/                 # Raw AI chat transcript
 ├── TEST_REPORT.md           # Full test & coverage summary
 └── README.md
@@ -152,22 +154,25 @@ cd frontend
 npm test
 ```
 
-See [TEST_REPORT.md](./TEST_REPORT.md) for the complete test execution breakdown and coverage metrics (53/53 tests passing, 92.47% backend line coverage).
+See [TEST_REPORT.md](./TEST_REPORT.md) for the complete test execution breakdown and coverage metrics (**89/89 tests passing** across backend & frontend, **97.61% backend line coverage**).
 
 ---
 
 ## My AI Usage
 
 ### AI Tools Used
-- **Antigravity (Google Deepmind Agentic AI Assistant)** powered by **Gemini**: Used as a pair-programming partner across backend TDD, frontend React/Tailwind implementation, automated verification, and documentation.
+- **Antigravity (Gemini):** Used as a pair-programming assistant during development, test expansion, UI styling refinement, and code auditing.
 
-### How I Used AI
-1. **Architecture & Requirements Breakdown**: Analyzed the TDD Kata specification to map every endpoint, RBAC rule, and edge case (such as atomic seat reservation, historical price snapshots, and owner-only cancellation) into clean Mongoose models and SOLID service layers.
-2. **Test-Driven Development (Red-Green-Refactor)**:
-   - Directed the AI to write failing Jest + Supertest integration tests first for Auth, Events, and Bookings against a real local MongoDB instance (`RED` commits), verify failures, and only then implement the models, services, controllers, and routes (`GREEN` commits).
-   - Used AI to identify concurrency and validation edge cases (e.g., simultaneous bookings competing for limited seats, case-insensitive `eventCode` collisions, and invalid ObjectId parameters), extracting shared utilities into `backend/src/utils/validators.js` during the `REFACTOR` phase.
-3. **Frontend UI & Component Testing**: Collaborated with AI to design and implement the React + Tailwind CSS SPA (`EventCard`, `SearchFilters`, `BookModal`, `MyBookingsPage`, `AdminDashboard`) and corresponding Vitest + React Testing Library unit tests.
-4. **End-to-End Verification**: Automated headless browser verification against the running Express + MongoDB + Vite stack to confirm UI flows and capture screenshots.
+### How I Directed & Used AI
+- **Architecture & Domain Modeling (Developer-Led):** I defined the MERN layered architecture (`routes → controllers → services → models`), MongoDB schemas, RBAC boundaries, and business invariants (atomic seat reservation via `findOneAndUpdate`, historical `totalPrice` snapshots, and owner-only cancellation) based on the kata specification, using AI to accelerate initial boilerplate and repetitive CRUD wiring.
+- **TDD Workflow (Red–Green–Refactor):** I enforced writing failing tests against a real local MongoDB test database (`MONGODB_URI_TEST`) before implementing endpoints, and later used AI to help brainstorm additional unit tests (`validators`, `errorMiddleware`, `authMiddleware`, compensating rollback, and inverted search range validation) to raise backend line coverage to **97.61%**.
+- **Frontend UI & Motion Polish:** I used AI to speed up Tailwind component markup, GSAP/Lenis integration, and Vitest component tests (`BookModal`, `ProtectedRoute`, `LoginPage`), while manually reviewing responsive behavior, typography clipping, and UI contracts.
 
-### Reflection on AI Impact
-Using AI within a strict TDD workflow significantly accelerated boilerplate creation and allowed me to focus on domain invariants, concurrency safety, and user experience. Writing failing tests before generating implementation code acted as a strong guardrail—every AI-generated service method and endpoint had to satisfy concrete behavioral assertions against a real MongoDB database rather than mocked assumptions. Reviewing each diff and enforcing Red-Green-Refactor commits ensured complete ownership, clean separation of concerns, and high confidence in the final deliverable.
+### Manual Reviews, Limitations Found & Fixes Applied
+AI-generated code was never accepted blindly; every change was verified against real MongoDB, Jest/Vitest suites, and live browser tests:
+1. **Security Hardening:** AI's initial `env.js` configuration silently fell back to a hardcoded `JWT_SECRET`; during audit I added `assertSecureProductionConfig` (via TDD) so production startups fail fast without an explicit secret, and replaced dev secrets in `backend/.env`.
+2. **Search Edge Cases:** Initial search filtering accepted inverted ranges (`minPrice > maxPrice`, `startDate > endDate`) and returned empty arrays silently; I added explicit `400` validation tests first and updated `buildEventSearchFilter` to reject invalid ranges clearly.
+3. **Typography & Layout Review:** Visual inspection caught clipped lowercase `g` descenders with the initial `Syne` display font and overlapping hero elements; switching to `Plus Jakarta Sans` with proper line heights and re-aligning the hero spotlight card resolved the visual defects.
+
+### Reflection
+Pairing with AI within a strict TDD loop sped up scaffolding and test enumeration while keeping design control in my hands. Writing failing tests before implementation and performing an independent post-build audit ensured high reliability, clean SOLID separation, and zero unverified assumptions.
