@@ -2,6 +2,8 @@ const Event = require('../models/Event');
 const AppError = require('../utils/AppError');
 const {
   assertValidObjectId,
+  assertNonNegativeNumber,
+  assertNonNegativeWholeNumber,
   escapeRegex,
   parseOptionalNonNegativeNumber,
   parseOptionalDate,
@@ -12,14 +14,10 @@ const {
  */
 function validateEventNumerics({ price, seatsAvailable }) {
   if (price !== undefined) {
-    if (typeof price !== 'number' || Number.isNaN(price) || price < 0) {
-      throw new AppError('Ticket price must be a non-negative number', 400);
-    }
+    assertNonNegativeNumber(price, 'Ticket price');
   }
   if (seatsAvailable !== undefined) {
-    if (!Number.isInteger(seatsAvailable) || seatsAvailable < 0) {
-      throw new AppError('Seats available must be a non-negative whole number', 400);
-    }
+    assertNonNegativeWholeNumber(seatsAvailable, 'Seats available');
   }
 }
 
@@ -35,6 +33,67 @@ async function ensureUniqueEventCode(normalizedCode, excludeEventId = null) {
   if (existing) {
     throw new AppError(`An event with event code "${normalizedCode}" already exists`, 409);
   }
+}
+
+/**
+ * Builds a validated MongoDB filter object from search query parameters.
+ * @param {object} query
+ * @returns {object}
+ */
+function buildEventSearchFilter(query = {}) {
+  const { name, venue, category, q, startDate, endDate, minPrice, maxPrice, includePast } = query;
+  const filter = {};
+
+  if (includePast !== 'true') {
+    filter.date = { $gt: new Date() };
+  }
+
+  if (name && String(name).trim()) {
+    filter.name = { $regex: escapeRegex(String(name).trim()), $options: 'i' };
+  }
+
+  if (venue && String(venue).trim()) {
+    filter.venue = { $regex: escapeRegex(String(venue).trim()), $options: 'i' };
+  }
+
+  if (category && String(category).trim()) {
+    filter.category = String(category).trim().toLowerCase();
+  }
+
+  if (q && String(q).trim()) {
+    const regex = { $regex: escapeRegex(String(q).trim()), $options: 'i' };
+    filter.$or = [{ name: regex }, { venue: regex }, { eventCode: regex }, { category: regex }];
+  }
+
+  const parsedStart = parseOptionalDate(startDate, 'startDate');
+  const parsedEnd = parseOptionalDate(endDate, 'endDate');
+  if (parsedStart && parsedEnd && parsedStart > parsedEnd) {
+    throw new AppError('startDate cannot be after endDate', 400);
+  }
+  if (parsedStart || parsedEnd) {
+    filter.date = filter.date || {};
+    if (parsedStart) {
+      filter.date.$gte = filter.date.$gt && parsedStart < filter.date.$gt ? filter.date.$gt : parsedStart;
+      delete filter.date.$gt;
+    }
+    if (parsedEnd) {
+      filter.date.$lte = parsedEnd;
+    }
+  }
+
+  const parsedMin = parseOptionalNonNegativeNumber(minPrice, 'minPrice');
+  const parsedMax = parseOptionalNonNegativeNumber(maxPrice, 'maxPrice');
+  if (parsedMin !== undefined && parsedMax !== undefined && parsedMin > parsedMax) {
+    throw new AppError('minPrice cannot exceed maxPrice', 400);
+  }
+  if (parsedMin !== undefined) {
+    filter.price = { ...filter.price, $gte: parsedMin };
+  }
+  if (parsedMax !== undefined) {
+    filter.price = { ...filter.price, $lte: parsedMax };
+  }
+
+  return filter;
 }
 
 /**
@@ -88,58 +147,7 @@ async function listEvents({ includePast = false } = {}) {
  * Searches events by name, venue, category, keyword, date range, and price range.
  */
 async function searchEvents(query = {}) {
-  const { name, venue, category, q, startDate, endDate, minPrice, maxPrice, includePast } = query;
-  const filter = {};
-
-  if (includePast !== 'true') {
-    filter.date = { $gt: new Date() };
-  }
-
-  if (name && String(name).trim()) {
-    filter.name = { $regex: escapeRegex(String(name).trim()), $options: 'i' };
-  }
-
-  if (venue && String(venue).trim()) {
-    filter.venue = { $regex: escapeRegex(String(venue).trim()), $options: 'i' };
-  }
-
-  if (category && String(category).trim()) {
-    filter.category = String(category).trim().toLowerCase();
-  }
-
-  if (q && String(q).trim()) {
-    const regex = { $regex: escapeRegex(String(q).trim()), $options: 'i' };
-    filter.$or = [{ name: regex }, { venue: regex }, { eventCode: regex }, { category: regex }];
-  }
-
-  const parsedStart = parseOptionalDate(startDate, 'startDate');
-  const parsedEnd = parseOptionalDate(endDate, 'endDate');
-  if (parsedStart && parsedEnd && parsedStart > parsedEnd) {
-    throw new AppError('startDate cannot be after endDate', 400);
-  }
-  if (parsedStart || parsedEnd) {
-    filter.date = filter.date || {};
-    if (parsedStart) {
-      filter.date.$gte = filter.date.$gt && parsedStart < filter.date.$gt ? filter.date.$gt : parsedStart;
-      delete filter.date.$gt;
-    }
-    if (parsedEnd) {
-      filter.date.$lte = parsedEnd;
-    }
-  }
-
-  const parsedMin = parseOptionalNonNegativeNumber(minPrice, 'minPrice');
-  const parsedMax = parseOptionalNonNegativeNumber(maxPrice, 'maxPrice');
-  if (parsedMin !== undefined && parsedMax !== undefined && parsedMin > parsedMax) {
-    throw new AppError('minPrice cannot exceed maxPrice', 400);
-  }
-  if (parsedMin !== undefined) {
-    filter.price = { ...filter.price, $gte: parsedMin };
-  }
-  if (parsedMax !== undefined) {
-    filter.price = { ...filter.price, $lte: parsedMax };
-  }
-
+  const filter = buildEventSearchFilter(query);
   return Event.find(filter).sort({ date: 1 });
 }
 
@@ -202,6 +210,7 @@ module.exports = {
   createEvent,
   listEvents,
   searchEvents,
+  buildEventSearchFilter,
   updateEvent,
   deleteEvent,
 };

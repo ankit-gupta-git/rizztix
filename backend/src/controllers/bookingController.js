@@ -1,52 +1,37 @@
 const bookingService = require('../services/bookingService');
+const asyncHandler = require('../utils/asyncHandler');
 
 /**
  * POST /api/events/:id/book
  */
-async function bookEvent(req, res, next) {
-  try {
-    const result = await bookingService.bookTickets(req.user._id, req.params.id, req.body.tickets);
-    res.status(201).json(result);
-  } catch (error) {
-    next(error);
-  }
-}
+const bookEvent = asyncHandler(async (req, res) => {
+  const result = await bookingService.bookTickets(req.user._id, req.params.id, req.body.tickets);
+  res.status(201).json(result);
+});
 
 /**
  * POST /api/events/:id/add-seats (Admin only)
  */
-async function addSeats(req, res, next) {
-  try {
-    const event = await bookingService.addSeatsToEvent(req.params.id, req.body.seats);
-    res.status(200).json({ event });
-  } catch (error) {
-    next(error);
-  }
-}
+const addSeats = asyncHandler(async (req, res) => {
+  const event = await bookingService.addSeatsToEvent(req.params.id, req.body.seats);
+  res.status(200).json({ event });
+});
 
 /**
  * GET /api/bookings/me
  */
-async function getMyBookings(req, res, next) {
-  try {
-    const bookings = await bookingService.getUserBookings(req.user._id);
-    res.status(200).json({ bookings });
-  } catch (error) {
-    next(error);
-  }
-}
+const getMyBookings = asyncHandler(async (req, res) => {
+  const bookings = await bookingService.getUserBookings(req.user._id);
+  res.status(200).json({ bookings });
+});
 
 /**
  * POST /api/bookings/:id/cancel
  */
-async function cancelBooking(req, res, next) {
-  try {
-    const result = await bookingService.cancelBooking(req.user._id, req.params.id);
-    res.status(200).json(result);
-  } catch (error) {
-    next(error);
-  }
-}
+const cancelBooking = asyncHandler(async (req, res) => {
+  const result = await bookingService.cancelBooking(req.user._id, req.params.id);
+  res.status(200).json(result);
+});
 
 module.exports = {
   bookEvent,

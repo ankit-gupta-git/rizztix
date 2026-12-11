@@ -24,6 +24,28 @@ function assertPositiveWholeNumber(value, fieldName) {
 }
 
 /**
+ * Ensures a numeric value is >= 0.
+ * @param {unknown} value
+ * @param {string} label
+ */
+function assertNonNegativeNumber(value, label) {
+  if (typeof value !== 'number' || Number.isNaN(value) || value < 0) {
+    throw new AppError(`${label} must be a non-negative number`, 400);
+  }
+}
+
+/**
+ * Ensures a value is a whole number >= 0.
+ * @param {unknown} value
+ * @param {string} label
+ */
+function assertNonNegativeWholeNumber(value, label) {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new AppError(`${label} must be a non-negative whole number`, 400);
+  }
+}
+
+/**
  * Escapes special RegExp characters for safe case-insensitive regex queries.
  * @param {string} value
  * @returns {string}
@@ -65,6 +87,8 @@ function parseOptionalDate(raw, paramName) {
 module.exports = {
   assertValidObjectId,
   assertPositiveWholeNumber,
+  assertNonNegativeNumber,
+  assertNonNegativeWholeNumber,
   escapeRegex,
   parseOptionalNonNegativeNumber,
   parseOptionalDate,

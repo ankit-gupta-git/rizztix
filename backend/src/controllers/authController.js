@@ -1,28 +1,21 @@
 const authService = require('../services/authService');
+const asyncHandler = require('../utils/asyncHandler');
 
 /**
  * POST /api/auth/register
  */
-async function register(req, res, next) {
-  try {
-    const result = await authService.registerUser(req.body);
-    res.status(201).json(result);
-  } catch (error) {
-    next(error);
-  }
-}
+const register = asyncHandler(async (req, res) => {
+  const result = await authService.registerUser(req.body);
+  res.status(201).json(result);
+});
 
 /**
  * POST /api/auth/login
  */
-async function login(req, res, next) {
-  try {
-    const result = await authService.loginUser(req.body);
-    res.status(200).json(result);
-  } catch (error) {
-    next(error);
-  }
-}
+const login = asyncHandler(async (req, res) => {
+  const result = await authService.loginUser(req.body);
+  res.status(200).json(result);
+});
 
 /**
  * GET /api/auth/me
